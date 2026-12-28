@@ -227,7 +227,7 @@ function TodoHome() {
             {formatToday()}
           </Text>
           <Text style={[styles.appTitle, { color: theme.textPrimary }]}>
-            Modern Todo
+            Orbit
           </Text>
         </View>
 

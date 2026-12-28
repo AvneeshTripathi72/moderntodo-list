@@ -1,4 +1,4 @@
-# Modern Todo List
+# Orbit
 
 A bare **React Native CLI** (TypeScript, no Expo) task manager app with native `android/` and `ios/` projects, a clean modern UI, categories, priorities, search, filtering, light/dark theme toggle, and persistent local storage.
 
