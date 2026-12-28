@@ -33,6 +33,7 @@ import { AppIcon } from './src/components/AppIcon';
 import { ProgressCard } from './src/components/ProgressCard';
 import { TodoItemCard } from './src/components/TodoItemCard';
 import { TodoDraft, TodoModal } from './src/components/TodoModal';
+import { SettingsModal } from './src/components/SettingsModal';
 import { EmptyState } from './src/components/EmptyState';
 
 function formatToday(): string {
@@ -54,6 +55,7 @@ function TodoHome() {
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<Category | 'all'>('all');
   const [modalVisible, setModalVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
   const theme = themeMode === 'dark' ? DARK_THEME : LIGHT_THEME;
@@ -429,17 +431,52 @@ function TodoHome() {
         />
       )}
 
-      <Pressable
-        onPress={handleOpenAdd}
-        accessibilityRole="button"
-        accessibilityLabel="Add new task"
+      <View
         style={[
-          styles.fab,
-          { backgroundColor: theme.accent, shadowColor: theme.accent },
+          styles.bottomBar,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            shadowColor: theme.shadow,
+          },
         ]}
       >
-        <AppIcon name="plus" size={28} color="#FFFFFF" />
-      </Pressable>
+        <Pressable
+          onPress={handleOpenAdd}
+          accessibilityRole="button"
+          accessibilityLabel="Quick open new task"
+          style={[styles.barSideBtn, { backgroundColor: theme.surfaceMuted }]}
+        >
+          <AppIcon name="arrowUp" size={20} color={theme.textPrimary} />
+          <Text style={[styles.barLabel, { color: theme.textSecondary }]}>
+            Open
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={handleOpenAdd}
+          accessibilityRole="button"
+          accessibilityLabel="Add new task"
+          style={[
+            styles.barAddBtn,
+            { backgroundColor: theme.accent, shadowColor: theme.accent },
+          ]}
+        >
+          <AppIcon name="plus" size={26} color="#FFFFFF" />
+        </Pressable>
+
+        <Pressable
+          onPress={() => setSettingsVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Open settings"
+          style={[styles.barSideBtn, { backgroundColor: theme.surfaceMuted }]}
+        >
+          <AppIcon name="settings" size={20} color={theme.textPrimary} />
+          <Text style={[styles.barLabel, { color: theme.textSecondary }]}>
+            Settings
+          </Text>
+        </Pressable>
+      </View>
 
       <TodoModal
         visible={modalVisible}
@@ -450,6 +487,17 @@ function TodoHome() {
           setEditingTodo(null);
         }}
         onSave={handleSaveTodo}
+      />
+
+      <SettingsModal
+        visible={settingsVisible}
+        theme={theme}
+        themeMode={themeMode}
+        totalTasks={todos.length}
+        completedTasks={completedCount}
+        onToggleTheme={toggleTheme}
+        onClearCompleted={handleClearCompleted}
+        onClose={() => setSettingsVisible(false)}
       />
     </SafeAreaView>
   );
@@ -575,18 +623,46 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  fab: {
+  bottomBar: {
     position: 'absolute',
-    right: 20,
-    bottom: 26,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    left: 18,
+    right: 18,
+    bottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 24,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  barSideBtn: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 8,
+    gap: 8,
+    paddingVertical: 10,
+    borderRadius: 14,
+  },
+  barLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  barAddBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    marginHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.32,
+    shadowRadius: 10,
+    elevation: 6,
   },
 });

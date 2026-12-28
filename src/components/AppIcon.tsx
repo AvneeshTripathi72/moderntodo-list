@@ -16,7 +16,9 @@ export type AppIconName =
   | 'errands'
   | 'study'
   | 'sparkles'
-  | 'done';
+  | 'done'
+  | 'arrowUp'
+  | 'settings';
 
 interface AppIconProps {
   name: AppIconName;
@@ -435,6 +437,48 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
             <View style={{ height: 1.25, backgroundColor: color }} />
             <View style={{ height: 1.25, backgroundColor: color }} />
           </View>
+        </View>
+      );
+
+    case 'arrowUp':
+      return (
+        <View style={[styles.center, { width: size, height: size }]}>
+          <View
+            style={{
+              width: size * 0.48,
+              height: size * 0.48,
+              borderLeftWidth: stroke * 1.1,
+              borderTopWidth: stroke * 1.1,
+              borderColor: color,
+              transform: [{ rotate: '45deg' }, { translateY: size * 0.12 }],
+            }}
+          />
+        </View>
+      );
+
+    case 'settings':
+      return (
+        <View style={[styles.center, { width: size, height: size }]}>
+          <View
+            style={{
+              width: size * 0.72,
+              height: size * 0.72,
+              borderRadius: size * 0.36,
+              borderWidth: stroke * 1.15,
+              borderColor: color,
+              borderStyle: 'dashed',
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              width: size * 0.28,
+              height: size * 0.28,
+              borderRadius: size * 0.14,
+              borderWidth: stroke,
+              borderColor: color,
+            }}
+          />
         </View>
       );
   }
