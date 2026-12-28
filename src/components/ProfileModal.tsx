@@ -1,258 +1,385 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { ThemePalette } from '../constants/theme';
+import { ACCENT_PRESETS, ThemePalette } from '../constants/theme';
+import { ThemeMode } from '../types/todo';
 import { AppIcon } from './AppIcon';
 
 interface ProfileModalProps {
   theme: ThemePalette;
+  themeMode: ThemeMode;
+  accentId: string;
   totalTasks: number;
   completedTasks: number;
-  onOpenSettings: () => void;
+  onToggleTheme: () => void;
+  onSelectAccent: (accentId: string) => void;
+  onClearCompleted: () => void;
 }
 
 export function ProfileModal({
   theme,
+  themeMode,
+  accentId,
   totalTasks,
   completedTasks,
-  onOpenSettings,
+  onToggleTheme,
+  onSelectAccent,
+  onClearCompleted,
 }: ProfileModalProps) {
-  const [name, setName] = useState('Avneesh Tripathi');
-  const [bio, setBio] = useState('Full-Stack & React Native Developer');
+  const [name, setName] = useState('Rohan Verma');
+  const [bio, setBio] = useState('Product Designer & Daily Planner');
   const [editing, setEditing] = useState(false);
+  const [showAllThemes, setShowAllThemes] = useState(false);
 
   const activeTasks = totalTasks - completedTasks;
   const percent =
     totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase() ?? '')
-    .join('') || 'AT';
+  const initials =
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part[0]?.toUpperCase() ?? '')
+      .join('') || 'RV';
+
+  const visiblePresets = showAllThemes
+    ? ACCENT_PRESETS
+    : ACCENT_PRESETS.slice(0, 5);
+
+  const showAbout = () => {
+    Alert.alert(
+      'Orbit',
+      'Version 2.0.1\nAll tasks and preferences are saved locally on your device.',
+    );
+  };
 
   return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
-            Profile
-          </Text>
-          <View style={styles.headerRight}>
-            <Pressable
-              onPress={onOpenSettings}
-              accessibilityLabel="Open settings"
-              style={[
-                styles.iconBtn,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <AppIcon name="settings" size={18} color={theme.textPrimary} />
-            </Pressable>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
+          Profile
+        </Text>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero Profile Card */}
+        <View
+          style={[
+            styles.heroCard,
+            {
+              backgroundColor: theme.accent,
+              shadowColor: theme.accent,
+            },
+          ]}
+        >
+          <View pointerEvents="none" style={styles.heroOrbTop} />
+          <View pointerEvents="none" style={styles.heroOrbBottom} />
+
+          <View style={styles.avatarRing}>
+            <Text style={styles.avatarText}>{initials}</Text>
           </View>
+
+          {editing ? (
+            <View style={styles.editBlock}>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder="Your name"
+                placeholderTextColor="rgba(255,255,255,0.65)"
+                style={styles.editInput}
+              />
+              <TextInput
+                value={bio}
+                onChangeText={setBio}
+                placeholder="Your role / bio"
+                placeholderTextColor="rgba(255,255,255,0.65)"
+                style={[styles.editInput, styles.editInputSmall]}
+              />
+              <Pressable
+                onPress={() => setEditing(false)}
+                style={styles.editSaveBtn}
+              >
+                <Text style={styles.editSaveText}>Save Profile</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <Text style={styles.heroName}>{name}</Text>
+              <Text style={styles.heroBio}>{bio}</Text>
+              <View style={styles.locationPill}>
+                <Text style={styles.locationText}>
+                  Bengaluru, India  ·  v2.0.1
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => setEditing(true)}
+                style={styles.editBtn}
+              >
+                <AppIcon name="pencil" size={13} color="#FFFFFF" />
+                <Text style={styles.editBtnText}>Edit Profile</Text>
+              </Pressable>
+            </>
+          )}
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Hero Profile Card */}
+        {/* Task Productivity Stats */}
+        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+          PRODUCTIVITY
+        </Text>
+        <View style={styles.statsGrid}>
           <View
             style={[
-              styles.heroCard,
-              {
-                backgroundColor: theme.accent,
-                shadowColor: theme.accent,
-              },
-            ]}
-          >
-            <View pointerEvents="none" style={styles.heroOrbTop} />
-            <View pointerEvents="none" style={styles.heroOrbBottom} />
-
-            <View style={styles.avatarRing}>
-              <Text style={styles.avatarText}>{initials}</Text>
-            </View>
-
-            {editing ? (
-              <View style={styles.editBlock}>
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Your name"
-                  placeholderTextColor="rgba(255,255,255,0.65)"
-                  style={styles.editInput}
-                />
-                <TextInput
-                  value={bio}
-                  onChangeText={setBio}
-                  placeholder="Your role / bio"
-                  placeholderTextColor="rgba(255,255,255,0.65)"
-                  style={[styles.editInput, styles.editInputSmall]}
-                />
-                <Pressable
-                  onPress={() => setEditing(false)}
-                  style={styles.editSaveBtn}
-                >
-                  <Text style={styles.editSaveText}>Save Profile</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <>
-                <Text style={styles.heroName}>{name}</Text>
-                <Text style={styles.heroBio}>{bio}</Text>
-                <View style={styles.locationPill}>
-                  <Text style={styles.locationText}>
-                    Noida, India  ·  v2.0.1
-                  </Text>
-                </View>
-                <Pressable
-                  onPress={() => setEditing(true)}
-                  style={styles.editBtn}
-                >
-                  <AppIcon name="pencil" size={13} color="#FFFFFF" />
-                  <Text style={styles.editBtnText}>Edit Profile</Text>
-                </Pressable>
-              </>
-            )}
-          </View>
-
-          {/* Task Productivity Stats */}
-          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
-            PRODUCTIVITY
-          </Text>
-          <View style={styles.statsGrid}>
-            <View
-              style={[
-                styles.statCard,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <Text style={[styles.statVal, { color: theme.textPrimary }]}>
-                {totalTasks}
-              </Text>
-              <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
-                Total Tasks
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.statCard,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <Text style={[styles.statVal, { color: theme.accent }]}>
-                {activeTasks}
-              </Text>
-              <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
-                Active
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.statCard,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <Text style={[styles.statVal, { color: theme.success }]}>
-                {completedTasks}
-              </Text>
-              <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
-                Completed
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.statCard,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <Text style={[styles.statVal, { color: theme.accent }]}>
-                {percent}%
-              </Text>
-              <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
-                Done Rate
-              </Text>
-            </View>
-          </View>
-
-          {/* Highlights */}
-          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
-            WORKSPACE
-          </Text>
-          <View
-            style={[
-              styles.listCard,
+              styles.statCard,
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <View style={styles.listRow}>
+            <Text style={[styles.statVal, { color: theme.textPrimary }]}>
+              {totalTasks}
+            </Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
+              Total Tasks
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.statCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.statVal, { color: theme.accent }]}>
+              {activeTasks}
+            </Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
+              Active
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.statCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.statVal, { color: theme.success }]}>
+              {completedTasks}
+            </Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
+              Completed
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.statCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.statVal, { color: theme.accent }]}>
+              {percent}%
+            </Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>
+              Done Rate
+            </Text>
+          </View>
+        </View>
+
+        {/* Appearance & Theme Settings */}
+        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+          APPEARANCE
+        </Text>
+        <View
+          style={[
+            styles.listCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.settingRow}>
+            <View style={styles.rowLeft}>
               <View
                 style={[styles.rowIcon, { backgroundColor: theme.accentSoft }]}
               >
-                <AppIcon name="work" size={16} color={theme.accent} />
+                <AppIcon
+                  name={themeMode === 'dark' ? 'moon' : 'sun'}
+                  size={16}
+                  color={theme.accent}
+                />
               </View>
               <View style={styles.rowText}>
                 <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
-                  CFCS Cloud Solutions
+                  Dark Mode
                 </Text>
                 <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
-                  Software Developer Intern
+                  {themeMode === 'dark' ? 'Slate gray theme' : 'Light theme'}
                 </Text>
               </View>
             </View>
-
-            <View
-              style={[styles.divider, { backgroundColor: theme.border }]}
+            <Switch
+              value={themeMode === 'dark'}
+              onValueChange={onToggleTheme}
+              trackColor={{ false: theme.border, true: theme.accent }}
+              thumbColor="#FFFFFF"
             />
+          </View>
 
-            <View style={styles.listRow}>
-              <View
-                style={[styles.rowIcon, { backgroundColor: theme.successSoft }]}
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+          <View style={styles.paletteBlock}>
+            <View style={styles.paletteHeader}>
+              <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                Color Themes
+              </Text>
+              <Pressable
+                onPress={() => setShowAllThemes(prev => !prev)}
+                hitSlop={8}
               >
-                <AppIcon name="sparkles" size={16} color={theme.success} />
-              </View>
-              <View style={styles.rowText}>
-                <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
-                  Magnevents
+                <Text style={[styles.moreText, { color: theme.accent }]}>
+                  {showAllThemes ? 'Less' : 'More'}
                 </Text>
-                <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
-                  Founder &amp; CFO
-                </Text>
-              </View>
+              </Pressable>
             </View>
 
-            <View
-              style={[styles.divider, { backgroundColor: theme.border }]}
-            />
-
-            <View style={styles.listRow}>
-              <View
-                style={[
-                  styles.rowIcon,
-                  { backgroundColor: theme.surfaceMuted },
-                ]}
-              >
-                <AppIcon name="study" size={16} color={theme.textPrimary} />
-              </View>
-              <View style={styles.rowText}>
-                <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
-                  KIET Group of Institutions
-                </Text>
-                <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
-                  B.Tech CSE '27 · 8.32 CGPA
-                </Text>
-              </View>
+            <View style={styles.swatchGrid}>
+              {visiblePresets.map(preset => {
+                const swatchColor =
+                  themeMode === 'dark' ? preset.dark : preset.light;
+                const selected = preset.id === accentId;
+                return (
+                  <Pressable
+                    key={preset.id}
+                    onPress={() => onSelectAccent(preset.id)}
+                    accessibilityLabel={`Select ${preset.name} theme`}
+                    style={[
+                      styles.swatch,
+                      {
+                        backgroundColor: swatchColor,
+                        borderColor: selected
+                          ? themeMode === 'dark'
+                            ? '#FFFFFF'
+                            : theme.textPrimary
+                          : 'transparent',
+                      },
+                    ]}
+                  >
+                    {selected ? (
+                      <AppIcon name="check" size={14} color="#FFFFFF" />
+                    ) : null}
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
-        </ScrollView>
-      </View>
+        </View>
+
+        {/* Data & App */}
+        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+          DATA &amp; APP
+        </Text>
+        <View
+          style={[
+            styles.listCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <Pressable
+            onPress={onClearCompleted}
+            disabled={completedTasks === 0}
+            style={[
+              styles.listRow,
+              { opacity: completedTasks > 0 ? 1 : 0.45 },
+            ]}
+          >
+            <View
+              style={[styles.rowIcon, { backgroundColor: theme.dangerSoft }]}
+            >
+              <AppIcon name="trash" size={16} color={theme.danger} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: theme.danger }]}>
+                Clear Completed Tasks
+              </Text>
+              <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                {completedTasks} task{completedTasks === 1 ? '' : 's'} ready to
+                clear
+              </Text>
+            </View>
+          </Pressable>
+
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+          <Pressable onPress={showAbout} style={styles.listRow}>
+            <View
+              style={[styles.rowIcon, { backgroundColor: theme.surfaceMuted }]}
+            >
+              <AppIcon name="sparkles" size={16} color={theme.accent} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                About Orbit
+              </Text>
+              <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                Version 2.0.1 · Local storage
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+
+        {/* Workspace Highlights */}
+        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+          WORKSPACE
+        </Text>
+        <View
+          style={[
+            styles.listCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.listRow}>
+            <View
+              style={[styles.rowIcon, { backgroundColor: theme.accentSoft }]}
+            >
+              <AppIcon name="work" size={16} color={theme.accent} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                PixelCraft Labs
+              </Text>
+              <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                Product Designer
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+          <View style={styles.listRow}>
+            <View
+              style={[styles.rowIcon, { backgroundColor: theme.successSoft }]}
+            >
+              <AppIcon name="sparkles" size={16} color={theme.success} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                Daily Focus Club
+              </Text>
+              <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                Community Member
+              </Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -272,18 +399,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: '800',
     letterSpacing: -0.4,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -439,6 +554,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
+    marginBottom: 22,
   },
   listRow: {
     flexDirection: 'row',
@@ -446,6 +562,19 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
+  },
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  rowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
   },
   rowIcon: {
     width: 38,
@@ -468,5 +597,32 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     marginHorizontal: 16,
+  },
+  paletteBlock: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  paletteHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  moreText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  swatchGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 12,
+  },
+  swatch: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

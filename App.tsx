@@ -9,11 +9,8 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   useColorScheme,
   View,
-   
-    
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -36,7 +33,6 @@ import { AppIcon } from './src/components/AppIcon';
 import { ProgressCard } from './src/components/ProgressCard';
 import { TodoItemCard } from './src/components/TodoItemCard';
 import { TodoDraft, TodoModal } from './src/components/TodoModal';
-import { SettingsModal } from './src/components/SettingsModal';
 import { ProfileModal } from './src/components/ProfileModal';
 import { FitnessModal } from './src/components/FitnessModal';
 import { AIChatModal } from './src/components/AIChatModal';
@@ -55,17 +51,17 @@ function TodoHome() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(
     systemScheme === 'dark' ? 'dark' : 'light',
   );
-  const [accentId, setAccentId] = useState<string>('burgundy');
+  const [accentId, setAccentId] = useState<string>(
+    systemScheme === 'dark' ? 'slate' : 'burgundy',
+  );
   const [todos, setTodos] = useState<Todo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<Category | 'all'>('all');
   const [modalVisible, setModalVisible] = useState(false);
-  const [settingsVisible, setSettingsVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<
     'tasks' | 'fitness' | 'ai' | 'profile'
   >('tasks');
-  const [settingsSpin, setSettingsSpin] = useState(0);
   const [bottomBarVisible, setBottomBarVisible] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
@@ -109,8 +105,11 @@ function TodoHome() {
 
   const toggleTheme = () => {
     const next: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
+    const nextAccent = next === 'dark' ? 'slate' : 'burgundy';
     setThemeMode(next);
+    setAccentId(nextAccent);
     saveThemeMode(next);
+    saveAccentId(nextAccent);
   };
 
   const handleSelectAccent = (nextAccent: string) => {
@@ -243,25 +242,6 @@ function TodoHome() {
           >
             <AppIcon name="plus" size={16} color="#FFFFFF" />
             <Text style={styles.addHeaderLabel}>Add</Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              setSettingsSpin(prev => prev + 1);
-              setSettingsVisible(true);
-            }}
-            accessibilityLabel="Open settings"
-            style={[
-              styles.themeBtn,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <AppIcon
-              name="settings"
-              size={18}
-              color={theme.textPrimary}
-              spinTrigger={settingsSpin}
-            />
           </Pressable>
 
           <Pressable
@@ -439,9 +419,13 @@ function TodoHome() {
       ) : activeTab === 'profile' ? (
         <ProfileModal
           theme={theme}
+          themeMode={themeMode}
+          accentId={accentId}
           totalTasks={todos.length}
           completedTasks={completedCount}
-          onOpenSettings={() => setSettingsVisible(true)}
+          onToggleTheme={toggleTheme}
+          onSelectAccent={handleSelectAccent}
+          onClearCompleted={handleClearCompleted}
         />
       ) : isLoading ? (
         <View style={styles.loadingWrap}>
@@ -646,19 +630,6 @@ function TodoHome() {
           setEditingTodo(null);
         }}
         onSave={handleSaveTodo}
-      />
-
-      <SettingsModal
-        visible={settingsVisible}
-        theme={theme}
-        themeMode={themeMode}
-        accentId={accentId}
-        totalTasks={todos.length}
-        completedTasks={completedCount}
-        onToggleTheme={toggleTheme}
-        onSelectAccent={handleSelectAccent}
-        onClearCompleted={handleClearCompleted}
-        onClose={() => setSettingsVisible(false)}
       />
 
     </SafeAreaView>

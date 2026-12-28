@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ACCENT_PRESETS, ThemePalette } from '../constants/theme';
 import { ThemeMode } from '../types/todo';
 import { AppIcon } from './AppIcon';
@@ -39,474 +39,384 @@ export function SettingsModal({
   onClearCompleted,
   onClose,
 }: SettingsModalProps) {
+  const insets = useSafeAreaInsets();
+  const [showAllThemes, setShowAllThemes] = useState(false);
+
   const activeTasks = totalTasks - completedTasks;
-
-  const showFitness = () => {
-    Alert.alert(
-      'Fitness Tracker',
-      'Track daily workouts, walks, and health goals under the Health category.',
-    );
-  };
-
-  const showAI = () => {
-    Alert.alert(
-      'AI Task Assistant',
-      'Smart tip: Focus on your highest priority task first and break big goals into smaller steps.',
-    );
-  };
+  const visiblePresets = showAllThemes
+    ? ACCENT_PRESETS
+    : ACCENT_PRESETS.slice(0, 5);
 
   const showAbout = () => {
     Alert.alert(
-      'Modern Todo List',
-      'Built with bare React Native CLI & TypeScript.\nAll tasks are saved locally on your device.',
+      'Orbit',
+      'Version 2.0.1\nAll tasks and preferences are stored locally on your device.',
     );
   };
 
   return (
     <Modal
       visible={visible}
-      transparent
-      animationType="fade"
+      animationType="slide"
+      statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.overlay }]}>
-        <View
-          style={[
-            styles.drawer,
-            { backgroundColor: theme.surface, borderRightColor: theme.border },
-          ]}
-        >
-          <View style={styles.header}>
-            <Text style={[styles.title, { color: theme.textPrimary }]}>
-              Settings
-            </Text>
-            <Pressable
-              onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: theme.surfaceMuted }]}
-              accessibilityLabel="Close settings"
-            >
-              <AppIcon name="close" size={16} color={theme.textSecondary} />
-            </Pressable>
-          </View>
-
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {/* Profile card */}
-            <View
-              style={[
-                styles.profileCard,
-                {
-                  backgroundColor: theme.accentSoft,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
-                <Text style={styles.avatarText}>A</Text>
-              </View>
-              <View style={styles.profileInfo}>
-                <Text
-                  style={[styles.profileName, { color: theme.textPrimary }]}
-                >
-                  Avneesh Tripathi
-                </Text>
-                <Text
-                  style={[styles.profileSub, { color: theme.textSecondary }]}
-                >
-                  Personal Workspace
-                </Text>
-              </View>
-            </View>
-
-            {/* Quick stats */}
-            <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
-              OVERVIEW
-            </Text>
-            <View style={styles.statsGrid}>
-              <View
-                style={[
-                  styles.statBox,
-                  {
-                    backgroundColor: theme.surfaceMuted,
-                    borderColor: theme.border,
-                  },
-                ]}
-              >
-                <Text style={[styles.statNum, { color: theme.textPrimary }]}>
-                  {totalTasks}
-                </Text>
-                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                  Total
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.statBox,
-                  {
-                    backgroundColor: theme.surfaceMuted,
-                    borderColor: theme.border,
-                  },
-                ]}
-              >
-                <Text style={[styles.statNum, { color: theme.accent }]}>
-                  {activeTasks}
-                </Text>
-                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                  Active
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.statBox,
-                  {
-                    backgroundColor: theme.surfaceMuted,
-                    borderColor: theme.border,
-                  },
-                ]}
-              >
-                <Text style={[styles.statNum, { color: theme.success }]}>
-                  {completedTasks}
-                </Text>
-                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                  Done
-                </Text>
-              </View>
-            </View>
-
-            {/* Appearance */}
-            <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
-              APPEARANCE
-            </Text>
-            <View
-              style={[
-                styles.cardGroup,
-                {
-                  backgroundColor: theme.surfaceMuted,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <View style={styles.row}>
-                <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: theme.surface },
-                    ]}
-                  >
-                    <AppIcon
-                      name={themeMode === 'dark' ? 'moon' : 'sun'}
-                      size={16}
-                      color={theme.accent}
-                    />
-                  </View>
-                  <View>
-                    <Text
-                      style={[styles.rowTitle, { color: theme.textPrimary }]}
-                    >
-                      Dark Mode
-                    </Text>
-                    <Text
-                      style={[styles.rowSub, { color: theme.textSecondary }]}
-                    >
-                      {themeMode === 'dark'
-                        ? 'Charcoal gray active'
-                        : 'Warm ivory active'}
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={themeMode === 'dark'}
-                  onValueChange={onToggleTheme}
-                  trackColor={{ false: theme.border, true: theme.accent }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-              <View
-                style={[styles.divider, { backgroundColor: theme.border }]}
-              />
-
-              <View style={styles.paletteBlock}>
-                <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
-                  Color Themes (15)
-                </Text>
-                <View style={styles.swatchGrid}>
-                  {ACCENT_PRESETS.map(preset => {
-                    const swatchColor =
-                      themeMode === 'dark' ? preset.dark : preset.light;
-                    const selected = preset.id === accentId;
-                    return (
-                      <Pressable
-                        key={preset.id}
-                        onPress={() => onSelectAccent(preset.id)}
-                        accessibilityLabel={`Select ${preset.name} theme`}
-                        style={[
-                          styles.swatch,
-                          {
-                            backgroundColor: swatchColor,
-                            borderColor: selected
-                              ? theme.textPrimary
-                              : 'transparent',
-                          },
-                        ]}
-                      >
-                        {selected ? (
-                          <AppIcon name="check" size={14} color="#FFFFFF" />
-                        ) : null}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            </View>
-
-            {/* Quick Tools */}
-            <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
-              QUICK TOOLS
-            </Text>
-            <View
-              style={[
-                styles.cardGroup,
-                {
-                  backgroundColor: theme.surfaceMuted,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <Pressable onPress={showFitness} style={styles.row}>
-                <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: theme.successSoft },
-                    ]}
-                  >
-                    <AppIcon name="health" size={16} color={theme.success} />
-                  </View>
-                  <View>
-                    <Text
-                      style={[styles.rowTitle, { color: theme.textPrimary }]}
-                    >
-                      Fitness
-                    </Text>
-                    <Text
-                      style={[styles.rowSub, { color: theme.textSecondary }]}
-                    >
-                      Daily health &amp; workout goals
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-
-              <View
-                style={[styles.divider, { backgroundColor: theme.border }]}
-              />
-
-              <Pressable onPress={showAI} style={styles.row}>
-                <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: theme.accentSoft },
-                    ]}
-                  >
-                    <AppIcon name="sparkles" size={16} color={theme.accent} />
-                  </View>
-                  <View>
-                    <Text
-                      style={[styles.rowTitle, { color: theme.textPrimary }]}
-                    >
-                      AI Assistant
-                    </Text>
-                    <Text
-                      style={[styles.rowSub, { color: theme.textSecondary }]}
-                    >
-                      Smart planning &amp; task tips
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-            </View>
-
-            {/* Data & Actions */}
-            <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
-              DATA &amp; STORAGE
-            </Text>
-            <View
-              style={[
-                styles.cardGroup,
-                {
-                  backgroundColor: theme.surfaceMuted,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <Pressable
-                onPress={() => {
-                  onClearCompleted();
-                  onClose();
-                }}
-                disabled={completedTasks === 0}
-                style={[styles.row, { opacity: completedTasks > 0 ? 1 : 0.45 }]}
-              >
-                <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: theme.dangerSoft },
-                    ]}
-                  >
-                    <AppIcon name="trash" size={16} color={theme.danger} />
-                  </View>
-                  <View>
-                    <Text style={[styles.rowTitle, { color: theme.danger }]}>
-                      Clear Completed
-                    </Text>
-                    <Text
-                      style={[styles.rowSub, { color: theme.textSecondary }]}
-                    >
-                      {completedTasks} task{completedTasks === 1 ? '' : 's'}{' '}
-                      ready to remove
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-
-              <View
-                style={[styles.divider, { backgroundColor: theme.border }]}
-              />
-
-              <Pressable onPress={showAbout} style={styles.row}>
-                <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: theme.surface },
-                    ]}
-                  >
-                    <AppIcon name="sparkles" size={16} color={theme.accent} />
-                  </View>
-                  <View>
-                    <Text
-                      style={[styles.rowTitle, { color: theme.textPrimary }]}
-                    >
-                      About App
-                    </Text>
-                    <Text
-                      style={[styles.rowSub, { color: theme.textSecondary }]}
-                    >
-                      Version 2.0.1 · Local storage
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-            </View>
-          </ScrollView>
-
+      <View
+        style={[
+          styles.screen,
+          {
+            backgroundColor: theme.background,
+            paddingTop: Math.max(insets.top, 42) + 8,
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
+        ]}
+      >
+        {/* Clean Header */}
+        <View style={styles.header}>
+          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
+            Settings
+          </Text>
+          <Pressable
+            onPress={onClose}
+            accessibilityLabel="Close settings"
+            style={[
+              styles.closeBtn,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <AppIcon name="close" size={16} color={theme.textPrimary} />
+          </Pressable>
         </View>
 
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Compact Profile Card */}
+          <View
+            style={[
+              styles.profileCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
+              <Text style={styles.avatarText}>R</Text>
+            </View>
+            <View style={styles.profileInfo}>
+              <Text style={[styles.profileName, { color: theme.textPrimary }]}>
+                Rohan Verma
+              </Text>
+              <Text style={[styles.profileSub, { color: theme.textSecondary }]}>
+                Personal Workspace · v2.0.1
+              </Text>
+            </View>
+            <View
+              style={[styles.planBadge, { backgroundColor: theme.accentSoft }]}
+            >
+              <Text style={[styles.planText, { color: theme.accent }]}>
+                Orbit
+              </Text>
+            </View>
+          </View>
+
+          {/* 3-Column Stats Strip */}
+          <View style={styles.statsRow}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.statVal, { color: theme.textPrimary }]}>
+                {totalTasks}
+              </Text>
+              <Text style={[styles.statLbl, { color: theme.textMuted }]}>
+                Total
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.statVal, { color: theme.accent }]}>
+                {activeTasks}
+              </Text>
+              <Text style={[styles.statLbl, { color: theme.textMuted }]}>
+                Active
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.statVal, { color: theme.success }]}>
+                {completedTasks}
+              </Text>
+              <Text style={[styles.statLbl, { color: theme.textMuted }]}>
+                Done
+              </Text>
+            </View>
+          </View>
+
+          {/* Appearance Section */}
+          <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
+            APPEARANCE
+          </Text>
+          <View
+            style={[
+              styles.cardGroup,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <View style={styles.row}>
+              <View style={styles.rowLeft}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: theme.accentSoft },
+                  ]}
+                >
+                  <AppIcon
+                    name={themeMode === 'dark' ? 'moon' : 'sun'}
+                    size={16}
+                    color={theme.accent}
+                  />
+                </View>
+                <View>
+                  <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                    Dark Mode
+                  </Text>
+                  <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                    {themeMode === 'dark' ? 'Slate gray theme' : 'Light theme'}
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                value={themeMode === 'dark'}
+                onValueChange={onToggleTheme}
+                trackColor={{ false: theme.border, true: theme.accent }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+            <View style={styles.paletteBlock}>
+              <View style={styles.paletteHeader}>
+                <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                  Color Themes
+                </Text>
+                <Pressable
+                  onPress={() => setShowAllThemes(prev => !prev)}
+                  hitSlop={8}
+                >
+                  <Text style={[styles.moreText, { color: theme.accent }]}>
+                    {showAllThemes ? 'Less' : 'More'}
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.swatchGrid}>
+                {visiblePresets.map(preset => {
+                  const swatchColor =
+                    themeMode === 'dark' ? preset.dark : preset.light;
+                  const selected = preset.id === accentId;
+                  return (
+                    <Pressable
+                      key={preset.id}
+                      onPress={() => onSelectAccent(preset.id)}
+                      accessibilityLabel={`Select ${preset.name} theme`}
+                      style={[
+                        styles.swatch,
+                        {
+                          backgroundColor: swatchColor,
+                          borderColor: selected
+                            ? theme.textPrimary
+                            : 'transparent',
+                        },
+                      ]}
+                    >
+                      {selected ? (
+                        <AppIcon name="check" size={14} color="#FFFFFF" />
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
+
+          {/* Data & App Section */}
+          <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
+            DATA &amp; APP
+          </Text>
+          <View
+            style={[
+              styles.cardGroup,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Pressable
+              onPress={() => {
+                onClearCompleted();
+                onClose();
+              }}
+              disabled={completedTasks === 0}
+              style={[styles.row, { opacity: completedTasks > 0 ? 1 : 0.45 }]}
+            >
+              <View style={styles.rowLeft}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: theme.dangerSoft },
+                  ]}
+                >
+                  <AppIcon name="trash" size={16} color={theme.danger} />
+                </View>
+                <View>
+                  <Text style={[styles.rowTitle, { color: theme.danger }]}>
+                    Clear Completed Tasks
+                  </Text>
+                  <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                    {completedTasks} task{completedTasks === 1 ? '' : 's'} ready
+                    to clear
+                  </Text>
+                </View>
+              </View>
+            </Pressable>
+
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+            <Pressable onPress={showAbout} style={styles.row}>
+              <View style={styles.rowLeft}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: theme.surfaceMuted },
+                  ]}
+                >
+                  <AppIcon name="sparkles" size={16} color={theme.accent} />
+                </View>
+                <View>
+                  <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                    About Orbit
+                  </Text>
+                  <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
+                    Version 2.0.1 · Local storage
+                  </Text>
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        </ScrollView>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  screen: {
     flex: 1,
-    flexDirection: 'row',
-  },
-  backdrop: {
-    flex: 1,
-  },
-  drawer: {
-    width: '80%',
-    maxWidth: 330,
-    height: '100%',
-    borderRightWidth: 1,
-    paddingHorizontal: 18,
-    paddingTop: Platform.OS === 'ios' ? 58 : 34,
-    paddingBottom: 22,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 18,
+    paddingHorizontal: 20,
+    paddingBottom: 14,
   },
-  title: {
-    fontSize: 22,
+  headerTitle: {
+    fontSize: 28,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
   },
   closeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 32,
   },
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     padding: 14,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    marginBottom: 20,
+    marginBottom: 14,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '800',
   },
   profileInfo: {
     flex: 1,
   },
   profileName: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
   },
   profileSub: {
     fontSize: 12,
     marginTop: 2,
   },
-  sectionLabel: {
+  planBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  planText: {
     fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    marginBottom: 8,
-    marginLeft: 4,
+    fontWeight: '800',
   },
-  statsGrid: {
+  statsRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 20,
+    gap: 10,
+    marginBottom: 22,
   },
-  statBox: {
+  statCard: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingVertical: 14,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
   },
-  statNum: {
-    fontSize: 19,
+  statVal: {
+    fontSize: 20,
     fontWeight: '800',
   },
-  statLabel: {
+  statLbl: {
     fontSize: 11,
     fontWeight: '600',
     marginTop: 2,
   },
+  sectionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
   cardGroup: {
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     marginBottom: 20,
     overflow: 'hidden',
@@ -515,8 +425,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
   rowLeft: {
     flexDirection: 'row',
@@ -524,15 +434,15 @@ const styles = StyleSheet.create({
     gap: 12,
     flex: 1,
   },
-  iconBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
   },
   rowSub: {
@@ -541,30 +451,33 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    marginHorizontal: 14,
+    marginHorizontal: 16,
   },
   paletteBlock: {
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  paletteHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  moreText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
   swatchGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 10,
+    gap: 12,
+    marginTop: 12,
   },
   swatch: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 2.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  version: {
-    textAlign: 'center',
-    fontSize: 11,
-    fontWeight: '600',
-    paddingTop: 10,
   },
 });

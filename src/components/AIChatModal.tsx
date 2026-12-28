@@ -73,7 +73,7 @@ export function AIChatModal({
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'Hi Avneesh! Ask me to plan your day, summarize your tasks, or suggest a quick workout.',
+      text: 'Hi there! Ask me to plan your day, summarize your tasks, or suggest a quick workout.',
       time: getTimeLabel(),
     },
   ]);
