@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { ThemePalette } from '../constants/theme';
 import { FilterStatus } from '../types/todo';
+import { AppIcon, AppIconName } from './AppIcon';
 
 interface EmptyStateProps {
   hasSearch: boolean;
@@ -13,21 +13,20 @@ interface EmptyStateProps {
 export function EmptyState({ hasSearch, filter, theme }: EmptyStateProps) {
   let title = 'No tasks yet';
   let subtitle = 'Tap the + button below to add your first task.';
-  let icon: 'sparkles-outline' | 'search-outline' | 'checkmark-done-outline' =
-    'sparkles-outline';
+  let icon: AppIconName = 'sparkles';
 
   if (hasSearch) {
     title = 'No matching tasks';
     subtitle = 'Try a different keyword or clear your filters.';
-    icon = 'search-outline';
+    icon = 'search';
   } else if (filter === 'completed') {
     title = 'Nothing completed yet';
     subtitle = 'Check off a task and it will show up here.';
-    icon = 'checkmark-done-outline';
+    icon = 'done';
   } else if (filter === 'active') {
     title = 'All caught up!';
     subtitle = 'You have no active tasks remaining.';
-    icon = 'checkmark-done-outline';
+    icon = 'done';
   }
 
   return (
@@ -38,7 +37,7 @@ export function EmptyState({ hasSearch, filter, theme }: EmptyStateProps) {
           { backgroundColor: theme.surfaceMuted, borderColor: theme.border },
         ]}
       >
-        <Ionicons name={icon} size={32} color={theme.accent} />
+        <AppIcon name={icon} size={28} color={theme.accent} />
       </View>
       <Text style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>

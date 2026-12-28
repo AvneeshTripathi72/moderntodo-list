@@ -1,6 +1,6 @@
 # Modern Todo List
 
-A React Native (Expo + TypeScript) task manager app with a clean modern UI, categories, priorities, search, filtering, light/dark theme toggle, and persistent local storage.
+A bare **React Native CLI** (TypeScript, no Expo) task manager app with native `android/` and `ios/` projects, a clean modern UI, categories, priorities, search, filtering, light/dark theme toggle, and persistent local storage.
 
 ## Features
 
@@ -13,38 +13,51 @@ A React Native (Expo + TypeScript) task manager app with a clean modern UI, cate
 - Clear completed tasks action
 - Persistent storage via `@react-native-async-storage/async-storage`
 - Light and Dark theme toggle (saved across sessions)
+- Zero Expo dependencies
 
 ## Getting Started
 
 ```bash
 cd moderntodo-list
 npm install
+```
+
+### Start Metro bundler
+```bash
 npm start
 ```
 
-From the Expo CLI menu you can press:
-- `i` to open in the iOS Simulator
-- `a` to open in the Android Emulator
-- `w` to open in a web browser
-- Or scan the QR code with the **Expo Go** app on your phone.
+### Run on Android
+```bash
+npm run android
+```
+
+### Run on iOS (macOS)
+```bash
+cd ios && bundle install && bundle exec pod install && cd ..
+npm run ios
+```
 
 ## Project Structure
 
 ```text
 moderntodo-list/
 ├── App.tsx
+├── android/
+├── ios/
+├── index.js
 ├── app.json
-├── src/
-│   ├── components/
-│   │   ├── EmptyState.tsx
-│   │   ├── ProgressCard.tsx
-│   │   ├── TodoItemCard.tsx
-│   │   └── TodoModal.tsx
-│   ├── constants/
-│   │   └── theme.ts
-│   ├── storage/
-│   │   └── todoStorage.ts
-│   └── types/
-│       └── todo.ts
-└── assets/
+└── src/
+    ├── components/
+    │   ├── AppIcon.tsx
+    │   ├── EmptyState.tsx
+    │   ├── ProgressCard.tsx
+    │   ├── TodoItemCard.tsx
+    │   └── TodoModal.tsx
+    ├── constants/
+    │   └── theme.ts
+    ├── storage/
+    │   └── todoStorage.ts
+    └── types/
+        └── todo.ts
 ```

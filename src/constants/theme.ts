@@ -1,8 +1,5 @@
-import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIconName } from '../components/AppIcon';
 import { Category, Priority, ThemeMode } from '../types/todo';
-
-export type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
 export interface ThemePalette {
   mode: ThemeMode;
@@ -96,13 +93,13 @@ export const PRIORITY_META: Record<
 
 export const CATEGORY_META: Record<
   Category,
-  { label: string; icon: IoniconName; color: string }
+  { label: string; icon: AppIconName; color: string }
 > = {
-  personal: { label: 'Personal', icon: 'person-outline', color: '#8B5CF6' },
-  work: { label: 'Work', icon: 'briefcase-outline', color: '#3B82F6' },
-  health: { label: 'Health', icon: 'fitness-outline', color: '#10B981' },
-  errands: { label: 'Errands', icon: 'cart-outline', color: '#F59E0B' },
-  study: { label: 'Study', icon: 'book-outline', color: '#EC4899' },
+  personal: { label: 'Personal', icon: 'person', color: '#8B5CF6' },
+  work: { label: 'Work', icon: 'work', color: '#3B82F6' },
+  health: { label: 'Health', icon: 'health', color: '#10B981' },
+  errands: { label: 'Errands', icon: 'errands', color: '#F59E0B' },
+  study: { label: 'Study', icon: 'study', color: '#EC4899' },
 };
 
 export const CATEGORIES: Category[] = [

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { CATEGORY_META, PRIORITY_META, ThemePalette } from '../constants/theme';
 import { Todo } from '../types/todo';
+import { AppIcon } from './AppIcon';
 
 interface TodoItemCardProps {
   todo: Todo;
@@ -39,7 +39,9 @@ export function TodoItemCard({
         onPress={() => onToggle(todo.id)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: todo.completed }}
-        accessibilityLabel={`Mark "${todo.title}" as ${todo.completed ? 'incomplete' : 'complete'}`}
+        accessibilityLabel={`Mark "${todo.title}" as ${
+          todo.completed ? 'incomplete' : 'complete'
+        }`}
         hitSlop={10}
         style={[
           styles.checkbox,
@@ -49,15 +51,10 @@ export function TodoItemCard({
           },
         ]}
       >
-        {todo.completed && (
-          <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-        )}
+        {todo.completed && <AppIcon name="check" size={14} color="#FFFFFF" />}
       </Pressable>
 
-      <Pressable
-        style={styles.content}
-        onPress={() => onToggle(todo.id)}
-      >
+      <Pressable style={styles.content} onPress={() => onToggle(todo.id)}>
         <Text
           numberOfLines={2}
           style={[
@@ -83,7 +80,7 @@ export function TodoItemCard({
 
         <View style={styles.metaRow}>
           <View style={[styles.chip, { backgroundColor: theme.surfaceMuted }]}>
-            <Ionicons name={category.icon} size={12} color={category.color} />
+            <AppIcon name={category.icon} size={12} color={category.color} />
             <Text style={[styles.chipText, { color: theme.textSecondary }]}>
               {category.label}
             </Text>
@@ -107,7 +104,7 @@ export function TodoItemCard({
           hitSlop={8}
           style={[styles.actionBtn, { backgroundColor: theme.surfaceMuted }]}
         >
-          <Ionicons name="pencil-outline" size={15} color={theme.textSecondary} />
+          <AppIcon name="pencil" size={14} color={theme.textSecondary} />
         </Pressable>
 
         <Pressable
@@ -116,7 +113,7 @@ export function TodoItemCard({
           hitSlop={8}
           style={[styles.actionBtn, { backgroundColor: theme.dangerSoft }]}
         >
-          <Ionicons name="trash-outline" size={15} color={theme.danger} />
+          <AppIcon name="trash" size={14} color={theme.danger} />
         </Pressable>
       </View>
     </View>

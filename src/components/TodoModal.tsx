@@ -10,7 +10,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import {
   CATEGORIES,
   CATEGORY_META,
@@ -19,6 +18,7 @@ import {
   ThemePalette,
 } from '../constants/theme';
 import { Category, Priority, Todo } from '../types/todo';
+import { AppIcon } from './AppIcon';
 
 export interface TodoDraft {
   title: string;
@@ -111,7 +111,7 @@ export function TodoModal({
               style={[styles.closeBtn, { backgroundColor: theme.surfaceMuted }]}
               accessibilityLabel="Close modal"
             >
-              <Ionicons name="close" size={18} color={theme.textSecondary} />
+              <AppIcon name="close" size={16} color={theme.textSecondary} />
             </Pressable>
           </View>
 
@@ -124,7 +124,7 @@ export function TodoModal({
             </Text>
             <TextInput
               value={title}
-              onChangeText={(value) => {
+              onChangeText={value => {
                 setTitle(value);
                 if (error) setError('');
               }}
@@ -174,7 +174,7 @@ export function TodoModal({
               Priority
             </Text>
             <View style={styles.optionRow}>
-              {PRIORITIES.map((item) => {
+              {PRIORITIES.map(item => {
                 const meta = PRIORITY_META[item];
                 const selected = priority === item;
                 return (
@@ -210,7 +210,7 @@ export function TodoModal({
               Category
             </Text>
             <View style={styles.categoryGrid}>
-              {CATEGORIES.map((item) => {
+              {CATEGORIES.map(item => {
                 const meta = CATEGORY_META[item];
                 const selected = category === item;
                 return (
@@ -227,9 +227,9 @@ export function TodoModal({
                       },
                     ]}
                   >
-                    <Ionicons
+                    <AppIcon
                       name={meta.icon}
-                      size={15}
+                      size={14}
                       color={selected ? theme.accent : meta.color}
                     />
                     <Text
@@ -252,9 +252,9 @@ export function TodoModal({
             onPress={handleSave}
             style={[styles.saveBtn, { backgroundColor: theme.accent }]}
           >
-            <Ionicons
-              name={editingTodo ? 'checkmark-circle-outline' : 'add-circle-outline'}
-              size={20}
+            <AppIcon
+              name={editingTodo ? 'check' : 'plus'}
+              size={18}
               color="#FFFFFF"
             />
             <Text style={styles.saveBtnText}>

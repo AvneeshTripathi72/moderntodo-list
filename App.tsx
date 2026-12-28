@@ -6,14 +6,13 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   useColorScheme,
   View,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   CATEGORIES,
@@ -28,6 +27,7 @@ import {
   saveTodos,
 } from './src/storage/todoStorage';
 import { Category, FilterStatus, ThemeMode, Todo } from './src/types/todo';
+import { AppIcon } from './src/components/AppIcon';
 import { ProgressCard } from './src/components/ProgressCard';
 import { TodoItemCard } from './src/components/TodoItemCard';
 import { TodoDraft, TodoModal } from './src/components/TodoModal';
@@ -44,7 +44,7 @@ function formatToday(): string {
 function TodoHome() {
   const systemScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>(
-    systemScheme === 'dark' ? 'dark' : 'light'
+    systemScheme === 'dark' ? 'dark' : 'light',
   );
   const [todos, setTodos] = useState<Todo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -100,16 +100,16 @@ function TodoHome() {
   const handleSaveTodo = (draft: TodoDraft) => {
     const timestamp = Date.now();
     if (editingTodo) {
-      setTodos((prev) =>
-        prev.map((item) =>
+      setTodos(prev =>
+        prev.map(item =>
           item.id === editingTodo.id
             ? {
                 ...item,
                 ...draft,
                 updatedAt: timestamp,
               }
-            : item
-        )
+            : item,
+        ),
       );
     } else {
       const newTodo: Todo = {
@@ -122,29 +122,29 @@ function TodoHome() {
         createdAt: timestamp,
         updatedAt: timestamp,
       };
-      setTodos((prev) => [newTodo, ...prev]);
+      setTodos(prev => [newTodo, ...prev]);
     }
     setModalVisible(false);
     setEditingTodo(null);
   };
 
   const handleToggleTodo = (id: string) => {
-    setTodos((prev) =>
-      prev.map((item) =>
+    setTodos(prev =>
+      prev.map(item =>
         item.id === id
           ? { ...item, completed: !item.completed, updatedAt: Date.now() }
-          : item
-      )
+          : item,
+      ),
     );
   };
 
   const handleDeleteTodo = (id: string) => {
-    setTodos((prev) => prev.filter((item) => item.id !== id));
+    setTodos(prev => prev.filter(item => item.id !== id));
   };
 
   const completedCount = useMemo(
-    () => todos.filter((item) => item.completed).length,
-    [todos]
+    () => todos.filter(item => item.completed).length,
+    [todos],
   );
 
   const activeCount = todos.length - completedCount;
@@ -152,27 +152,28 @@ function TodoHome() {
   const handleClearCompleted = () => {
     if (completedCount === 0) return;
     if (Platform.OS === 'web') {
-      setTodos((prev) => prev.filter((item) => !item.completed));
+      setTodos(prev => prev.filter(item => !item.completed));
       return;
     }
     Alert.alert(
       'Clear completed tasks?',
-      `This will remove ${completedCount} completed task${completedCount === 1 ? '' : 's'}.`,
+      `This will remove ${completedCount} completed task${
+        completedCount === 1 ? '' : 's'
+      }.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Clear',
           style: 'destructive',
-          onPress: () =>
-            setTodos((prev) => prev.filter((item) => !item.completed)),
+          onPress: () => setTodos(prev => prev.filter(item => !item.completed)),
         },
-      ]
+      ],
     );
   };
 
   const filteredTodos = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return todos.filter((item) => {
+    return todos.filter(item => {
       if (statusFilter === 'active' && item.completed) return false;
       if (statusFilter === 'completed' && !item.completed) return false;
       if (categoryFilter !== 'all' && item.category !== categoryFilter) {
@@ -213,8 +214,8 @@ function TodoHome() {
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <Ionicons
-            name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+          <AppIcon
+            name={themeMode === 'dark' ? 'sun' : 'moon'}
             size={20}
             color={theme.textPrimary}
           />
@@ -233,7 +234,7 @@ function TodoHome() {
           { backgroundColor: theme.surface, borderColor: theme.border },
         ]}
       >
-        <Ionicons name="search-outline" size={18} color={theme.textMuted} />
+        <AppIcon name="search" size={16} color={theme.textMuted} />
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -247,13 +248,18 @@ function TodoHome() {
             accessibilityLabel="Clear search"
             hitSlop={8}
           >
-            <Ionicons name="close-circle" size={18} color={theme.textMuted} />
+            <AppIcon name="close" size={14} color={theme.textMuted} />
           </Pressable>
         ) : null}
       </View>
 
-      <View style={[styles.segmentContainer, { backgroundColor: theme.surfaceMuted }]}>
-        {statusTabs.map((tab) => {
+      <View
+        style={[
+          styles.segmentContainer,
+          { backgroundColor: theme.surfaceMuted },
+        ]}
+      >
+        {statusTabs.map(tab => {
           const active = statusFilter === tab.key;
           return (
             <Pressable
@@ -283,9 +289,7 @@ function TodoHome() {
                 style={[
                   styles.segmentBadge,
                   {
-                    backgroundColor: active
-                      ? theme.accentSoft
-                      : 'transparent',
+                    backgroundColor: active ? theme.accentSoft : 'transparent',
                   },
                 ]}
               >
@@ -333,7 +337,7 @@ function TodoHome() {
           </Text>
         </Pressable>
 
-        {CATEGORIES.map((cat) => {
+        {CATEGORIES.map(cat => {
           const meta = CATEGORY_META[cat];
           const selected = categoryFilter === cat;
           return (
@@ -348,9 +352,9 @@ function TodoHome() {
                 },
               ]}
             >
-              <Ionicons
+              <AppIcon
                 name={meta.icon}
-                size={14}
+                size={13}
                 color={selected ? '#FFFFFF' : meta.color}
               />
               <Text
@@ -386,7 +390,9 @@ function TodoHome() {
       edges={['top', 'left', 'right']}
       style={[styles.safeArea, { backgroundColor: theme.background }]}
     >
-      <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar
+        barStyle={themeMode === 'dark' ? 'light-content' : 'dark-content'}
+      />
 
       {isLoading ? (
         <View style={styles.loadingWrap}>
@@ -395,7 +401,7 @@ function TodoHome() {
       ) : (
         <FlatList
           data={filteredTodos}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           renderItem={({ item }) => (
             <TodoItemCard
               todo={item}
@@ -408,7 +414,9 @@ function TodoHome() {
           ListHeaderComponent={renderHeader()}
           ListEmptyComponent={
             <EmptyState
-              hasSearch={searchQuery.trim().length > 0 || categoryFilter !== 'all'}
+              hasSearch={
+                searchQuery.trim().length > 0 || categoryFilter !== 'all'
+              }
               filter={statusFilter}
               theme={theme}
             />
@@ -428,7 +436,7 @@ function TodoHome() {
           { backgroundColor: theme.accent, shadowColor: theme.accent },
         ]}
       >
-        <Ionicons name="add" size={30} color="#FFFFFF" />
+        <AppIcon name="plus" size={28} color="#FFFFFF" />
       </Pressable>
 
       <TodoModal
