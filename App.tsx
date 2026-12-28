@@ -515,7 +515,7 @@ function TodoHome() {
                 },
               ]}
             >
-              All
+              Home
             </Text>
           </Pressable>
 
