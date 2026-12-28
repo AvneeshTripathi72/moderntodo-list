@@ -17,14 +17,17 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
+  applyAccentTheme,
   CATEGORIES,
   CATEGORY_META,
   DARK_THEME,
   LIGHT_THEME,
 } from './src/constants/theme';
 import {
+  loadAccentId,
   loadThemeMode,
   loadTodos,
+  saveAccentId,
   saveThemeMode,
   saveTodos,
 } from './src/storage/todoStorage';
@@ -34,6 +37,9 @@ import { ProgressCard } from './src/components/ProgressCard';
 import { TodoItemCard } from './src/components/TodoItemCard';
 import { TodoDraft, TodoModal } from './src/components/TodoModal';
 import { SettingsModal } from './src/components/SettingsModal';
+import { ProfileModal } from './src/components/ProfileModal';
+import { FitnessModal } from './src/components/FitnessModal';
+import { AIChatModal } from './src/components/AIChatModal';
 import { EmptyState } from './src/components/EmptyState';
 
 function formatToday(): string {
@@ -49,28 +55,44 @@ function TodoHome() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(
     systemScheme === 'dark' ? 'dark' : 'light',
   );
+  const [accentId, setAccentId] = useState<string>('burgundy');
   const [todos, setTodos] = useState<Todo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<Category | 'all'>('all');
   const [modalVisible, setModalVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState<
+    'tasks' | 'fitness' | 'ai' | 'profile'
+  >('tasks');
+  const [settingsSpin, setSettingsSpin] = useState(0);
   const [bottomBarVisible, setBottomBarVisible] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
-  const theme = themeMode === 'dark' ? DARK_THEME : LIGHT_THEME;
+  const theme = useMemo(
+    () =>
+      applyAccentTheme(
+        themeMode === 'dark' ? DARK_THEME : LIGHT_THEME,
+        accentId,
+      ),
+    [themeMode, accentId],
+  );
 
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const [storedTodos, storedTheme] = await Promise.all([
+      const [storedTodos, storedTheme, storedAccent] = await Promise.all([
         loadTodos(),
         loadThemeMode(),
+        loadAccentId(),
       ]);
       if (!mounted) return;
       setTodos(storedTodos);
       if (storedTheme) {
         setThemeMode(storedTheme);
+      }
+      if (storedAccent) {
+        setAccentId(storedAccent);
       }
       setIsLoading(false);
     })();
@@ -89,6 +111,11 @@ function TodoHome() {
     const next: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
     setThemeMode(next);
     saveThemeMode(next);
+  };
+
+  const handleSelectAccent = (nextAccent: string) => {
+    setAccentId(nextAccent);
+    saveAccentId(nextAccent);
   };
 
   const handleOpenAdd = () => {
@@ -219,14 +246,22 @@ function TodoHome() {
           </Pressable>
 
           <Pressable
-            onPress={() => setSettingsVisible(true)}
+            onPress={() => {
+              setSettingsSpin(prev => prev + 1);
+              setSettingsVisible(true);
+            }}
             accessibilityLabel="Open settings"
             style={[
               styles.themeBtn,
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <AppIcon name="settings" size={18} color={theme.textPrimary} />
+            <AppIcon
+              name="settings"
+              size={18}
+              color={theme.textPrimary}
+              spinTrigger={settingsSpin}
+            />
           </Pressable>
 
           <Pressable
@@ -393,7 +428,22 @@ function TodoHome() {
         barStyle={themeMode === 'dark' ? 'light-content' : 'dark-content'}
       />
 
-      {isLoading ? (
+      {activeTab === 'fitness' ? (
+        <FitnessModal theme={theme} />
+      ) : activeTab === 'ai' ? (
+        <AIChatModal
+          theme={theme}
+          totalTasks={todos.length}
+          completedTasks={completedCount}
+        />
+      ) : activeTab === 'profile' ? (
+        <ProfileModal
+          theme={theme}
+          totalTasks={todos.length}
+          completedTasks={completedCount}
+          onOpenSettings={() => setSettingsVisible(true)}
+        />
+      ) : isLoading ? (
         <View style={styles.loadingWrap}>
           <ActivityIndicator size="large" color={theme.accent} />
         </View>
@@ -437,6 +487,7 @@ function TodoHome() {
         >
           <Pressable
             onPress={() => {
+              setActiveTab('tasks');
               setStatusFilter('all');
               setCategoryFilter('all');
             }}
@@ -447,14 +498,20 @@ function TodoHome() {
             <AppIcon
               name="done"
               size={18}
-              color={statusFilter === 'all' ? theme.accent : theme.textMuted}
+              color={
+                activeTab === 'tasks' && statusFilter === 'all'
+                  ? theme.accent
+                  : theme.textMuted
+              }
             />
             <Text
               style={[
                 styles.barOptionText,
                 {
                   color:
-                    statusFilter === 'all' ? theme.accent : theme.textMuted,
+                    activeTab === 'tasks' && statusFilter === 'all'
+                      ? theme.accent
+                      : theme.textMuted,
                 },
               ]}
             >
@@ -463,26 +520,26 @@ function TodoHome() {
           </Pressable>
 
           <Pressable
-            onPress={() => setStatusFilter('active')}
+            onPress={() => setActiveTab('fitness')}
             accessibilityRole="button"
-            accessibilityLabel="Active tasks"
+            accessibilityLabel="Open fitness"
             style={styles.barOption}
           >
             <AppIcon
-              name="sparkles"
+              name="health"
               size={18}
-              color={statusFilter === 'active' ? theme.accent : theme.textMuted}
+              color={activeTab === 'fitness' ? theme.accent : theme.textMuted}
             />
             <Text
               style={[
                 styles.barOptionText,
                 {
                   color:
-                    statusFilter === 'active' ? theme.accent : theme.textMuted,
+                    activeTab === 'fitness' ? theme.accent : theme.textMuted,
                 },
               ]}
             >
-              Active
+              Fitness
             </Text>
           </Pressable>
 
@@ -503,49 +560,45 @@ function TodoHome() {
           </Pressable>
 
           <Pressable
-            onPress={() => setStatusFilter('completed')}
+            onPress={() => setActiveTab('ai')}
             accessibilityRole="button"
-            accessibilityLabel="Completed tasks"
+            accessibilityLabel="Open AI Chat"
             style={styles.barOption}
           >
             <AppIcon
-              name="check"
+              name="sparkles"
               size={18}
-              color={
-                statusFilter === 'completed' ? theme.accent : theme.textMuted
-              }
+              color={activeTab === 'ai' ? theme.accent : theme.textMuted}
+            />
+            <Text
+              style={[
+                styles.barOptionText,
+                {
+                  color: activeTab === 'ai' ? theme.accent : theme.textMuted,
+                },
+              ]}
+            >
+              AI Chat
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setActiveTab('profile')}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+            style={styles.barOption}
+          >
+            <AppIcon
+              name="person"
+              size={18}
+              color={activeTab === 'profile' ? theme.accent : theme.textMuted}
             />
             <Text
               style={[
                 styles.barOptionText,
                 {
                   color:
-                    statusFilter === 'completed'
-                      ? theme.accent
-                      : theme.textMuted,
-                },
-              ]}
-            >
-              Done
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setSettingsVisible(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Profile and settings"
-            style={styles.barOption}
-          >
-            <AppIcon
-              name="person"
-              size={18}
-              color={settingsVisible ? theme.accent : theme.textMuted}
-            />
-            <Text
-              style={[
-                styles.barOptionText,
-                {
-                  color: settingsVisible ? theme.accent : theme.textMuted,
+                    activeTab === 'profile' ? theme.accent : theme.textMuted,
                 },
               ]}
             >
@@ -599,12 +652,15 @@ function TodoHome() {
         visible={settingsVisible}
         theme={theme}
         themeMode={themeMode}
+        accentId={accentId}
         totalTasks={todos.length}
         completedTasks={completedCount}
         onToggleTheme={toggleTheme}
+        onSelectAccent={handleSelectAccent}
         onClearCompleted={handleClearCompleted}
         onClose={() => setSettingsVisible(false)}
       />
+
     </SafeAreaView>
   );
 }

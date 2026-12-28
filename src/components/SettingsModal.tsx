@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { ThemePalette } from '../constants/theme';
+import { ACCENT_PRESETS, ThemePalette } from '../constants/theme';
 import { ThemeMode } from '../types/todo';
 import { AppIcon } from './AppIcon';
 
@@ -18,9 +18,11 @@ interface SettingsModalProps {
   visible: boolean;
   theme: ThemePalette;
   themeMode: ThemeMode;
+  accentId: string;
   totalTasks: number;
   completedTasks: number;
   onToggleTheme: () => void;
+  onSelectAccent: (accentId: string) => void;
   onClearCompleted: () => void;
   onClose: () => void;
 }
@@ -29,9 +31,11 @@ export function SettingsModal({
   visible,
   theme,
   themeMode,
+  accentId,
   totalTasks,
   completedTasks,
   onToggleTheme,
+  onSelectAccent,
   onClearCompleted,
   onClose,
 }: SettingsModalProps) {
@@ -216,6 +220,42 @@ export function SettingsModal({
                   trackColor={{ false: theme.border, true: theme.accent }}
                   thumbColor="#FFFFFF"
                 />
+              </View>
+              <View
+                style={[styles.divider, { backgroundColor: theme.border }]}
+              />
+
+              <View style={styles.paletteBlock}>
+                <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+                  Color Themes (15)
+                </Text>
+                <View style={styles.swatchGrid}>
+                  {ACCENT_PRESETS.map(preset => {
+                    const swatchColor =
+                      themeMode === 'dark' ? preset.dark : preset.light;
+                    const selected = preset.id === accentId;
+                    return (
+                      <Pressable
+                        key={preset.id}
+                        onPress={() => onSelectAccent(preset.id)}
+                        accessibilityLabel={`Select ${preset.name} theme`}
+                        style={[
+                          styles.swatch,
+                          {
+                            backgroundColor: swatchColor,
+                            borderColor: selected
+                              ? theme.textPrimary
+                              : 'transparent',
+                          },
+                        ]}
+                      >
+                        {selected ? (
+                          <AppIcon name="check" size={14} color="#FFFFFF" />
+                        ) : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
             </View>
 
@@ -502,6 +542,24 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     marginHorizontal: 14,
+  },
+  paletteBlock: {
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  swatchGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 10,
+  },
+  swatch: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   version: {
     textAlign: 'center',

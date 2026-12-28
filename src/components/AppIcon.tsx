@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 export type AppIconName =
   | 'check'
@@ -24,12 +24,13 @@ interface AppIconProps {
   name: AppIconName;
   size?: number;
   color: string;
+  spinTrigger?: number;
 }
 
 /**
  * Pure React Native vector-free icons so no extra native font linking is needed.
  */
-export function AppIcon({ name, size = 18, color }: AppIconProps) {
+export function AppIcon({ name, size = 18, color, spinTrigger = 0 }: AppIconProps) {
   const stroke = Math.max(1.75, size * 0.11);
 
   switch (name) {
@@ -444,30 +445,102 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
 
     case 'settings':
       return (
-        <View style={[styles.center, { width: size, height: size }]}>
-          <View
-            style={{
-              width: size * 0.88,
-              height: size * 0.88,
-              borderRadius: size * 0.44,
-              borderWidth: stroke * 1.25,
-              borderColor: color,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <View
-              style={{
-                width: size * 0.32,
-                height: size * 0.32,
-                borderRadius: size * 0.16,
-                backgroundColor: color,
-              }}
-            />
-          </View>
-        </View>
+        <AnimatedGear
+          size={size}
+          color={color}
+          stroke={stroke}
+          spinTrigger={spinTrigger}
+        />
       );
   }
+}
+
+function AnimatedGear({
+  size,
+  color,
+  stroke,
+  spinTrigger,
+}: {
+  size: number;
+  color: string;
+  stroke: number;
+  spinTrigger: number;
+}) {
+  const spin = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (spinTrigger === 0) return;
+    spin.setValue(0);
+    Animated.timing(spin, {
+      toValue: 1,
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [spinTrigger, spin]);
+
+  const rotate = spin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  const toothWidth = size * 0.24;
+  const toothHeight = size * 0.18;
+  const line = Math.max(1.6, stroke * 0.95);
+
+  return (
+    <Animated.View
+      style={[
+        styles.center,
+        { width: size, height: size, transform: [{ rotate }] },
+      ]}
+    >
+      {/* 8 outline gear teeth */}
+      {[0, 45, 90, 135, 180, 225, 270, 315].map(deg => (
+        <View
+          key={deg}
+          style={{
+            position: 'absolute',
+            width: toothWidth,
+            height: toothHeight,
+            borderWidth: line,
+            borderBottomWidth: 0,
+            borderColor: color,
+            borderTopLeftRadius: 2.5,
+            borderTopRightRadius: 2.5,
+            transform: [
+              { rotate: `${deg}deg` },
+              { translateY: -size * 0.36 },
+            ],
+          }}
+        />
+      ))}
+
+      {/* Outer ring */}
+      <View
+        style={{
+          position: 'absolute',
+          width: size * 0.62,
+          height: size * 0.62,
+          borderRadius: size * 0.31,
+          borderWidth: line,
+          borderColor: color,
+        }}
+      />
+
+      {/* Inner hollow hole ring */}
+      <View
+        style={{
+          position: 'absolute',
+          width: size * 0.32,
+          height: size * 0.32,
+          borderRadius: size * 0.16,
+          borderWidth: line,
+          borderColor: color,
+        }}
+      />
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({

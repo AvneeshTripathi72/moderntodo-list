@@ -111,3 +111,39 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const PRIORITIES: Priority[] = ['low', 'medium', 'high'];
+
+export interface AccentPreset {
+  id: string;
+  name: string;
+  light: string;
+  dark: string;
+  softLight: string;
+  softDark: string;
+}
+
+export const ACCENT_PRESETS: AccentPreset[] = [
+  { id: 'burgundy', name: 'Burgundy', light: '#6D1A36', dark: '#8B2648', softLight: '#F4E3E9', softDark: 'rgba(139, 38, 72, 0.24)' },
+  { id: 'indigo', name: 'Indigo', light: '#4F46E5', dark: '#6366F1', softLight: '#EEF2FF', softDark: 'rgba(99, 102, 241, 0.22)' },
+  { id: 'royal', name: 'Royal Blue', light: '#2563EB', dark: '#3B82F6', softLight: '#EFF6FF', softDark: 'rgba(59, 130, 246, 0.22)' },
+  { id: 'sky', name: 'Sky', light: '#0284C7', dark: '#38BDF8', softLight: '#F0F9FF', softDark: 'rgba(56, 189, 248, 0.2)' },
+  { id: 'teal', name: 'Teal', light: '#0D9488', dark: '#14B8A6', softLight: '#F0FDFA', softDark: 'rgba(20, 184, 166, 0.2)' },
+  { id: 'emerald', name: 'Emerald', light: '#059669', dark: '#10B981', softLight: '#ECFDF5', softDark: 'rgba(16, 185, 129, 0.2)' },
+  { id: 'forest', name: 'Forest', light: '#15803D', dark: '#22C55E', softLight: '#F0FDF4', softDark: 'rgba(34, 197, 94, 0.2)' },
+  { id: 'amber', name: 'Amber', light: '#D97706', dark: '#F59E0B', softLight: '#FFFBEB', softDark: 'rgba(245, 158, 11, 0.2)' },
+  { id: 'orange', name: 'Sunset', light: '#EA580C', dark: '#F97316', softLight: '#FFF7ED', softDark: 'rgba(249, 115, 22, 0.2)' },
+  { id: 'crimson', name: 'Crimson', light: '#DC2626', dark: '#EF4444', softLight: '#FEF2F2', softDark: 'rgba(239, 68, 68, 0.2)' },
+  { id: 'rose', name: 'Rose', light: '#E11D48', dark: '#F43F5E', softLight: '#FFF1F2', softDark: 'rgba(244, 63, 94, 0.2)' },
+  { id: 'pink', name: 'Blush', light: '#DB2777', dark: '#EC4899', softLight: '#FDF2F8', softDark: 'rgba(236, 72, 153, 0.2)' },
+  { id: 'purple', name: 'Violet', light: '#7C3AED', dark: '#8B5CF6', softLight: '#F5F3FF', softDark: 'rgba(139, 92, 246, 0.22)' },
+  { id: 'mocha', name: 'Mocha', light: '#7C5E4E', dark: '#A68878', softLight: '#F3ECE8', softDark: 'rgba(166, 136, 120, 0.22)' },
+  { id: 'slate', name: 'Slate', light: '#475569', dark: '#64748B', softLight: '#F1F5F9', softDark: 'rgba(100, 116, 139, 0.24)' },
+];
+
+export function applyAccentTheme(base: ThemePalette, accentId: string): ThemePalette {
+  const preset = ACCENT_PRESETS.find(item => item.id === accentId) ?? ACCENT_PRESETS[0];
+  return {
+    ...base,
+    accent: base.mode === 'dark' ? preset.dark : preset.light,
+    accentSoft: base.mode === 'dark' ? preset.softDark : preset.softLight,
+  };
+}

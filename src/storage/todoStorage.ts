@@ -75,3 +75,21 @@ export async function saveThemeMode(mode: ThemeMode): Promise<void> {
     // Ignore storage write errors so UI stays responsive.
   }
 }
+
+const ACCENT_STORAGE_KEY = '@moderntodo_list/accent_v1';
+
+export async function loadAccentId(): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(ACCENT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveAccentId(accentId: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ACCENT_STORAGE_KEY, accentId);
+  } catch {
+    // Ignore storage write errors so UI stays responsive.
+  }
+}
