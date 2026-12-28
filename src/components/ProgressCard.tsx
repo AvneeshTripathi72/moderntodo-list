@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { ThemePalette } from '../constants/theme';
 
 interface ProgressCardProps {
@@ -11,6 +11,40 @@ interface ProgressCardProps {
 export function ProgressCard({ total, completed, theme }: ProgressCardProps) {
   const remaining = total - completed;
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+  const animatedWidth = useRef(new Animated.Value(percent)).current;
+  const glowOpacity = useRef(new Animated.Value(0.28)).current;
+
+  useEffect(() => {
+    Animated.timing(animatedWidth, {
+      toValue: percent,
+      duration: 500,
+      useNativeDriver: false,
+    }).start();
+  }, [percent, animatedWidth]);
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowOpacity, {
+          toValue: 0.48,
+          duration: 2400,
+          useNativeDriver: true,
+        }),
+        Animated.timing(glowOpacity, {
+          toValue: 0.22,
+          duration: 2400,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [glowOpacity]);
+
+  const widthInterpolated = animatedWidth.interpolate({
+    inputRange: [0, 100],
+    outputRange: ['0%', '100%'],
+  });
 
   return (
     <View
@@ -22,6 +56,13 @@ export function ProgressCard({ total, completed, theme }: ProgressCardProps) {
         },
       ]}
     >
+      {/* Layered soft gradient glow overlays */}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.orbTopRight, { opacity: glowOpacity }]}
+      />
+      <View pointerEvents="none" style={styles.orbBottomLeft} />
+
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
           <Text style={styles.eyebrow}>YOUR PROGRESS</Text>
@@ -39,7 +80,7 @@ export function ProgressCard({ total, completed, theme }: ProgressCardProps) {
       </View>
 
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }]} />
+        <Animated.View style={[styles.fill, { width: widthInterpolated }]} />
       </View>
 
       <View style={styles.statsRow}>
@@ -52,13 +93,33 @@ export function ProgressCard({ total, completed, theme }: ProgressCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 20,
     marginBottom: 16,
+    overflow: 'hidden',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.22,
+    shadowOpacity: 0.24,
     shadowRadius: 18,
     elevation: 6,
+  },
+  orbTopRight: {
+    position: 'absolute',
+    top: -45,
+    right: -35,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: '#F5D0D8',
+  },
+  orbBottomLeft: {
+    position: 'absolute',
+    bottom: -55,
+    left: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: '#3A0E1B',
+    opacity: 0.32,
   },
   topRow: {
     flexDirection: 'row',
@@ -71,10 +132,10 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   eyebrow: {
-    color: 'rgba(255, 255, 255, 0.78)',
+    color: 'rgba(255, 248, 245, 0.82)',
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 1.1,
+    letterSpacing: 1.2,
     marginBottom: 4,
   },
   headline: {
@@ -83,7 +144,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   percentPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
@@ -95,14 +156,14 @@ const styles = StyleSheet.create({
   },
   track: {
     height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
     borderRadius: 999,
     overflow: 'hidden',
     marginBottom: 10,
   },
   fill: {
     height: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFF5F0',
     borderRadius: 999,
   },
   statsRow: {
@@ -110,7 +171,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statText: {
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: 'rgba(255, 248, 245, 0.88)',
     fontSize: 12,
     fontWeight: '600',
   },

@@ -38,12 +38,12 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
         <View style={[styles.center, { width: size, height: size }]}>
           <View
             style={{
-              width: size * 0.56,
-              height: size * 0.3,
-              borderLeftWidth: stroke,
-              borderBottomWidth: stroke,
+              width: size * 0.58,
+              height: size * 0.32,
+              borderLeftWidth: stroke * 1.15,
+              borderBottomWidth: stroke * 1.15,
               borderColor: color,
-              transform: [{ rotate: '-45deg' }, { translateY: -size * 0.07 }],
+              transform: [{ rotate: '-45deg' }, { translateY: -size * 0.08 }],
             }}
           />
         </View>
@@ -54,33 +54,19 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
         <View style={[styles.center, { width: size, height: size }]}>
           <View
             style={{
-              width: size * 0.44,
-              height: size * 0.24,
-              borderLeftWidth: stroke,
-              borderBottomWidth: stroke,
+              width: size * 0.72,
+              height: size * 0.72,
+              borderRadius: size * 0.18,
+              borderWidth: stroke,
               borderColor: color,
-              transform: [
-                { rotate: '-45deg' },
-                { translateX: -size * 0.14 },
-                { translateY: -size * 0.04 },
-              ],
+              justifyContent: 'center',
+              gap: size * 0.11,
+              paddingHorizontal: size * 0.14,
             }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              width: size * 0.44,
-              height: size * 0.24,
-              borderLeftWidth: stroke,
-              borderBottomWidth: stroke,
-              borderColor: color,
-              transform: [
-                { rotate: '-45deg' },
-                { translateX: size * 0.1 },
-                { translateY: -size * 0.04 },
-              ],
-            }}
-          />
+          >
+            <View style={{ height: stroke * 0.9, borderRadius: stroke, backgroundColor: color }} />
+            <View style={{ width: '70%', height: stroke * 0.9, borderRadius: stroke, backgroundColor: color }} />
+          </View>
         </View>
       );
 
@@ -299,25 +285,24 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
         <View style={[styles.center, { width: size, height: size }]}>
           <View
             style={{
-              width: size * 0.5,
-              height: size * 0.5,
-              borderWidth: stroke,
+              width: size * 0.56,
+              height: size * 0.56,
+              borderRadius: size * 0.28,
+              borderWidth: stroke * 1.1,
               borderColor: color,
-              borderRadius: 3,
-              transform: [{ rotate: '45deg' }],
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              width: size * 0.18,
-              height: size * 0.18,
-              borderRadius: size * 0.09,
-              backgroundColor: color,
-              top: size * 0.1,
-              right: size * 0.1,
-            }}
-          />
+          >
+            <View
+              style={{
+                width: size * 0.2,
+                height: size * 0.2,
+                borderRadius: size * 0.1,
+                backgroundColor: color,
+              }}
+            />
+          </View>
         </View>
       );
 
@@ -445,11 +430,12 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
         <View style={[styles.center, { width: size, height: size }]}>
           <View
             style={{
-              width: size * 0.48,
-              height: size * 0.48,
-              borderLeftWidth: stroke * 1.1,
-              borderTopWidth: stroke * 1.1,
+              width: size * 0.42,
+              height: size * 0.42,
+              borderLeftWidth: stroke * 1.15,
+              borderTopWidth: stroke * 1.15,
               borderColor: color,
+              borderTopLeftRadius: 1.5,
               transform: [{ rotate: '45deg' }, { translateY: size * 0.12 }],
             }}
           />
@@ -461,24 +447,24 @@ export function AppIcon({ name, size = 18, color }: AppIconProps) {
         <View style={[styles.center, { width: size, height: size }]}>
           <View
             style={{
-              width: size * 0.72,
-              height: size * 0.72,
-              borderRadius: size * 0.36,
-              borderWidth: stroke * 1.15,
+              width: size * 0.88,
+              height: size * 0.88,
+              borderRadius: size * 0.44,
+              borderWidth: stroke * 1.25,
               borderColor: color,
-              borderStyle: 'dashed',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              width: size * 0.28,
-              height: size * 0.28,
-              borderRadius: size * 0.14,
-              borderWidth: stroke,
-              borderColor: color,
-            }}
-          />
+          >
+            <View
+              style={{
+                width: size * 0.32,
+                height: size * 0.32,
+                borderRadius: size * 0.16,
+                backgroundColor: color,
+              }}
+            />
+          </View>
         </View>
       );
   }

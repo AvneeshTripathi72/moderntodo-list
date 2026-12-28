@@ -51,11 +51,11 @@ function TodoHome() {
   );
   const [todos, setTodos] = useState<Todo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<Category | 'all'>('all');
   const [modalVisible, setModalVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [bottomBarVisible, setBottomBarVisible] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
   const theme = themeMode === 'dark' ? DARK_THEME : LIGHT_THEME;
@@ -176,21 +176,15 @@ function TodoHome() {
   };
 
   const filteredTodos = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
     return todos.filter(item => {
       if (statusFilter === 'active' && item.completed) return false;
       if (statusFilter === 'completed' && !item.completed) return false;
       if (categoryFilter !== 'all' && item.category !== categoryFilter) {
         return false;
       }
-      if (query) {
-        const matchTitle = item.title.toLowerCase().includes(query);
-        const matchNotes = item.notes?.toLowerCase().includes(query) ?? false;
-        if (!matchTitle && !matchNotes) return false;
-      }
       return true;
     });
-  }, [todos, statusFilter, categoryFilter, searchQuery]);
+  }, [todos, statusFilter, categoryFilter]);
 
   const statusTabs: { key: FilterStatus; label: string; count: number }[] = [
     { key: 'all', label: 'All', count: todos.length },
@@ -210,20 +204,46 @@ function TodoHome() {
           </Text>
         </View>
 
-        <Pressable
-          onPress={toggleTheme}
-          accessibilityLabel="Toggle color theme"
-          style={[
-            styles.themeBtn,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
-        >
-          <AppIcon
-            name={themeMode === 'dark' ? 'sun' : 'moon'}
-            size={20}
-            color={theme.textPrimary}
-          />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={handleOpenAdd}
+            accessibilityRole="button"
+            accessibilityLabel="Add new task"
+            style={[
+              styles.addHeaderBtn,
+              { backgroundColor: theme.accent },
+            ]}
+          >
+            <AppIcon name="plus" size={16} color="#FFFFFF" />
+            <Text style={styles.addHeaderLabel}>Add</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setSettingsVisible(true)}
+            accessibilityLabel="Open settings"
+            style={[
+              styles.themeBtn,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <AppIcon name="settings" size={18} color={theme.textPrimary} />
+          </Pressable>
+
+          <Pressable
+            onPress={toggleTheme}
+            accessibilityLabel="Toggle color theme"
+            style={[
+              styles.themeBtn,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <AppIcon
+              name={themeMode === 'dark' ? 'sun' : 'moon'}
+              size={20}
+              color={theme.textPrimary}
+            />
+          </Pressable>
+        </View>
       </View>
 
       <ProgressCard
@@ -231,31 +251,6 @@ function TodoHome() {
         completed={completedCount}
         theme={theme}
       />
-
-      <View
-        style={[
-          styles.searchBar,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
-        <AppIcon name="search" size={16} color={theme.textMuted} />
-        <TextInput
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search tasks..."
-          placeholderTextColor={theme.textMuted}
-          style={[styles.searchInput, { color: theme.textPrimary }]}
-        />
-        {searchQuery ? (
-          <Pressable
-            onPress={() => setSearchQuery('')}
-            accessibilityLabel="Clear search"
-            hitSlop={8}
-          >
-            <AppIcon name="close" size={14} color={theme.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
 
       <View
         style={[
@@ -418,9 +413,7 @@ function TodoHome() {
           ListHeaderComponent={renderHeader()}
           ListEmptyComponent={
             <EmptyState
-              hasSearch={
-                searchQuery.trim().length > 0 || categoryFilter !== 'all'
-              }
+              hasSearch={categoryFilter !== 'all'}
               filter={statusFilter}
               theme={theme}
             />
@@ -431,52 +424,165 @@ function TodoHome() {
         />
       )}
 
-      <View
-        style={[
-          styles.bottomBar,
-          {
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-            shadowColor: theme.shadow,
-          },
-        ]}
-      >
-        <Pressable
-          onPress={handleOpenAdd}
-          accessibilityRole="button"
-          accessibilityLabel="Quick open new task"
-          style={[styles.barSideBtn, { backgroundColor: theme.surfaceMuted }]}
-        >
-          <AppIcon name="arrowUp" size={20} color={theme.textPrimary} />
-          <Text style={[styles.barLabel, { color: theme.textSecondary }]}>
-            Open
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={handleOpenAdd}
-          accessibilityRole="button"
-          accessibilityLabel="Add new task"
+      {bottomBarVisible ? (
+        <View
           style={[
-            styles.barAddBtn,
-            { backgroundColor: theme.accent, shadowColor: theme.accent },
+            styles.bottomBar,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              shadowColor: theme.shadow,
+            },
           ]}
         >
-          <AppIcon name="plus" size={26} color="#FFFFFF" />
-        </Pressable>
+          <Pressable
+            onPress={() => {
+              setStatusFilter('all');
+              setCategoryFilter('all');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="All tasks"
+            style={styles.barOption}
+          >
+            <AppIcon
+              name="done"
+              size={18}
+              color={statusFilter === 'all' ? theme.accent : theme.textMuted}
+            />
+            <Text
+              style={[
+                styles.barOptionText,
+                {
+                  color:
+                    statusFilter === 'all' ? theme.accent : theme.textMuted,
+                },
+              ]}
+            >
+              All
+            </Text>
+          </Pressable>
 
+          <Pressable
+            onPress={() => setStatusFilter('active')}
+            accessibilityRole="button"
+            accessibilityLabel="Active tasks"
+            style={styles.barOption}
+          >
+            <AppIcon
+              name="sparkles"
+              size={18}
+              color={statusFilter === 'active' ? theme.accent : theme.textMuted}
+            />
+            <Text
+              style={[
+                styles.barOptionText,
+                {
+                  color:
+                    statusFilter === 'active' ? theme.accent : theme.textMuted,
+                },
+              ]}
+            >
+              Active
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={handleOpenAdd}
+            accessibilityRole="button"
+            accessibilityLabel="Add new task"
+            style={[
+              styles.barCenterCircle,
+              {
+                backgroundColor: theme.accent,
+                borderColor: theme.background,
+                shadowColor: theme.accent,
+              },
+            ]}
+          >
+            <AppIcon name="plus" size={24} color="#FFFFFF" />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setStatusFilter('completed')}
+            accessibilityRole="button"
+            accessibilityLabel="Completed tasks"
+            style={styles.barOption}
+          >
+            <AppIcon
+              name="check"
+              size={18}
+              color={
+                statusFilter === 'completed' ? theme.accent : theme.textMuted
+              }
+            />
+            <Text
+              style={[
+                styles.barOptionText,
+                {
+                  color:
+                    statusFilter === 'completed'
+                      ? theme.accent
+                      : theme.textMuted,
+                },
+              ]}
+            >
+              Done
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setSettingsVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Profile and settings"
+            style={styles.barOption}
+          >
+            <AppIcon
+              name="person"
+              size={18}
+              color={settingsVisible ? theme.accent : theme.textMuted}
+            />
+            <Text
+              style={[
+                styles.barOptionText,
+                {
+                  color: settingsVisible ? theme.accent : theme.textMuted,
+                },
+              ]}
+            >
+              Profile
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setBottomBarVisible(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Hide bottom bar"
+            hitSlop={10}
+            style={[
+              styles.barCloseInline,
+              { backgroundColor: theme.surfaceMuted },
+            ]}
+          >
+            <AppIcon name="close" size={12} color={theme.textMuted} />
+          </Pressable>
+        </View>
+      ) : (
         <Pressable
-          onPress={() => setSettingsVisible(true)}
+          onPress={() => setBottomBarVisible(true)}
           accessibilityRole="button"
-          accessibilityLabel="Open settings"
-          style={[styles.barSideBtn, { backgroundColor: theme.surfaceMuted }]}
+          accessibilityLabel="Show bottom bar"
+          style={[
+            styles.barShowPill,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              shadowColor: theme.shadow,
+            },
+          ]}
         >
-          <AppIcon name="settings" size={20} color={theme.textPrimary} />
-          <Text style={[styles.barLabel, { color: theme.textSecondary }]}>
-            Settings
-          </Text>
+          <AppIcon name="arrowUp" size={16} color={theme.accent} />
         </Pressable>
-      </View>
+      )}
 
       <TodoModal
         visible={modalVisible}
@@ -540,6 +646,24 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: -0.4,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  addHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+  },
+  addHeaderLabel: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
   },
   themeBtn: {
     width: 44,
@@ -625,44 +749,67 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     position: 'absolute',
-    left: 18,
-    right: 18,
-    bottom: 20,
+    left: 20,
+    right: 20,
+    bottom: 22,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: 32,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    elevation: 10,
   },
-  barSideBtn: {
+  barOption: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    borderRadius: 14,
+    gap: 3,
+    paddingVertical: 2,
   },
-  barLabel: {
-    fontSize: 13,
+  barOptionText: {
+    fontSize: 11,
     fontWeight: '700',
   },
-  barAddBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    marginHorizontal: 12,
+  barCenterCircle: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 3,
+    marginTop: -22,
+    marginHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.32,
     shadowRadius: 10,
+    elevation: 8,
+  },
+  barCloseInline: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
+  },
+  barShowPill: {
+    position: 'absolute',
+    left: 20,
+    bottom: 22,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
     elevation: 6,
   },
 });
